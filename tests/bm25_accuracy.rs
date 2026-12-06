@@ -1,15 +1,15 @@
 use std::path::PathBuf;
 use webrecall::Engine;
-
+/// A fresh index path for one test. A counter (not the clock) makes names unique: tests run in
+/// parallel, and macOS and Windows clocks are too coarse to tell them apart.
 fn temp_db(name: &str) -> PathBuf {
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_nanos();
-    std::env::temp_dir().join(format!(
-        "webrecall-{name}-{}-{nanos}.redb",
-        std::process::id()
-    ))
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let path =
+        std::env::temp_dir().join(format!("webrecall-{name}-{}-{n}.redb", std::process::id()));
+    // A crashed earlier run with the same process id may have left this file behind.
+    let _ = std::fs::remove_file(&path);
+    path
 }
 
 const TOKIO: &str = "# Tokio\n\n## Spawning\nUse tokio::spawn to run an async task on the runtime. \

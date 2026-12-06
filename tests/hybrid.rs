@@ -54,15 +54,18 @@ impl Embedder for Broken {
     }
 }
 
+/// A fresh index path for one test. A counter (not the clock) makes names unique: tests run in
+/// parallel, and macOS and Windows clocks are too coarse to tell them apart.
 fn temp_db(name: &str) -> std::path::PathBuf {
-    let n = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_nanos();
-    std::env::temp_dir().join(format!(
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let path = std::env::temp_dir().join(format!(
         "webrecall-hybrid-{name}-{}-{n}.redb",
         std::process::id()
-    ))
+    ));
+    // A crashed earlier run with the same process id may have left this file behind.
+    let _ = std::fs::remove_file(&path);
+    path
 }
 
 const PURGE: &str = "# Cleanup\n\nUse `purge_cache()` to erase stale entries from the disk store.";
