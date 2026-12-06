@@ -1,0 +1,18 @@
+// Lexical: exact identifiers and terms that appear in the target document.
+{"query": "tokio::spawn JoinHandle", "relevant": ["tokio-spawn"], "kind": "lexical"}
+{"query": "spawn_blocking", "relevant": ["tokio-spawn"], "kind": "lexical"}
+{"query": "serde rename_all camelCase", "relevant": ["serde-derive"], "kind": "lexical"}
+{"query": "thiserror", "relevant": ["error-handling"], "kind": "lexical"}
+{"query": "mpsc bounded channel", "relevant": ["channels"], "kind": "lexical"}
+{"query": "should_panic", "relevant": ["testing"], "kind": "lexical"}
+{"query": "clippy -D warnings", "relevant": ["clippy-fmt"], "kind": "lexical"}
+{"query": "Cargo.lock workspace members", "relevant": ["cargo-workspaces"], "kind": "lexical"}
+// Semantic: paraphrases that share no keywords with the target document.
+{"query": "how do I do expensive number crunching without stalling everything else", "relevant": ["tokio-spawn"], "kind": "semantic"}
+{"query": "encode my record type for a web response", "relevant": ["serde-derive"], "kind": "semantic"}
+{"query": "multiple crates in one repository reusing build output", "relevant": ["cargo-workspaces"], "kind": "semantic"}
+{"query": "what happens to memory when a variable leaves its block", "relevant": ["ownership"], "kind": "semantic"}
+{"query": "communicate between concurrent jobs and throttle a fast sender", "relevant": ["channels"], "kind": "semantic"}
+{"query": "verify that my function crashes on bad input", "relevant": ["testing"], "kind": "semantic"}
+{"query": "enforce consistent code style automatically before merging", "relevant": ["clippy-fmt"], "kind": "semantic"}
+{"query": "which crate for failure types in a reusable package", "relevant": ["error-handling"], "kind": "semantic"}

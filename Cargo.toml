@@ -1,0 +1,47 @@
+[package]
+name = "webrecall"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Fast, local-first hybrid search engine & MCP server for AI agents"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+
+[lib]
+name = "webrecall"
+path = "src/lib.rs"
+
+[[bin]]
+name = "webrecall"
+path = "src/main.rs"
+required-features = ["web"]
+
+[features]
+default = ["web"]
+# Live web search, crawler, HTML->Markdown. Disable for a tiny embeddable core:
+#   cargo build --no-default-features
+# Local ONNX embeddings (BGE-small) for semantic + hybrid search. Opt-in for now:
+#   cargo install --path . --features embeddings
+# Downloads the ONNX Runtime library at build time and the model (~130 MB) on first use.
+embeddings = ["dep:fastembed"]
+web = ["dep:tokio", "dep:reqwest", "dep:scraper", "dep:htmd", "dep:futures", "dep:axum"]
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+redb = "5"
+serde = { version = "1", features = ["derive"] }
+fastembed = { version = "7", default-features = false, features = ["ort-download-binaries-rustls-tls", "hf-hub-rustls-tls", "fancy-regex"], optional = true }
+serde_json = "1"
+
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util", "io-std", "signal"], optional = true }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "gzip", "json"], optional = true }
+scraper = { version = "0.29", optional = true }
+htmd = { version = "0.7", optional = true }
+futures = { version = "0.3", optional = true }
+axum = { version = "0.8", optional = true }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
