@@ -234,6 +234,7 @@ pub struct LiveReport {
     pub crawl: CrawlReport,
     /// Wall-clock time for search + fetch + index.
     pub elapsed: Duration,
+    /// Part of `elapsed` spent waiting for the search provider.
     pub search_time: Duration,
 }
 

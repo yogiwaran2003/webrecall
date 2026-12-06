@@ -51,6 +51,7 @@ impl std::str::FromStr for SearchMode {
 pub struct Engine {
     storage: Storage,
     embedder: Option<Box<dyn Embedder>>,
+    /// Embed new chunks while indexing (true), or leave them for `embed_missing` (false).
     embed_on_insert: bool,
 }
 
@@ -62,6 +63,10 @@ impl Engine {
             embed_on_insert: true,
         })
     }
+
+    /// Index new pages without embedding them; the caller runs `embed_missing` later (the MCP
+    /// server does this in a background task). Pages are keyword-searchable immediately and
+    /// join semantic search once their vectors exist.
     pub fn defer_embeddings(mut self) -> Self {
         self.embed_on_insert = false;
         self
@@ -146,6 +151,15 @@ impl Engine {
             })
             .collect();
         self.storage.put_vectors(embedder.model_id(), &pairs)
+    }
+
+    /// Load the embedding model now (downloading it on first use) instead of on the first
+    /// search that needs it. Does nothing without an embedder.
+    pub fn warm_up_embedder(&self) -> Result<()> {
+        if let Some(embedder) = &self.embedder {
+            embedder.embed_query("warm up")?;
+        }
+        Ok(())
     }
 
     /// Embed every chunk that has no vector yet (after enabling embeddings on an existing
@@ -313,9 +327,6 @@ fn diversify(ranked: Vec<SearchResult>, k: usize) -> Vec<SearchResult> {
 /// Drop Markdown backslash escapes (`return\_exceptions\=False` -> `return_exceptions=False`).
 /// The HTML-to-Markdown converter adds them to keep the Markdown valid; in a one-line preview
 /// they are only noise.
-/// Drop Markdown backslash escapes (`return\_exceptions\=False` -> `return_exceptions=False`).
-/// The HTML-to-Markdown converter adds them to keep the Markdown valid; in a one-line preview
-/// they are only noise.
 fn unescape_markdown(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut chars = text.chars().peekable();
@@ -336,6 +347,7 @@ fn unescape_markdown(text: &str) -> String {
 /// A short, single-line preview of a chunk: links reduced to their text, images dropped,
 /// whitespace collapsed, cut at `max_chars`.
 fn snippet(content: &str, max_chars: usize) -> String {
+    // Code-fence lines (```rust, ```) carry no information in a one-line preview.
     let body: Vec<&str> = content
         .lines()
         .filter(|l| {
@@ -370,7 +382,6 @@ mod tests {
             snippet("see [docs](https://x.dev/a) now", 200),
             "see docs now"
         );
-
         assert_eq!(
             snippet("```rust\nnext: middleware::Next\n```", 200),
             "next: middleware::Next"

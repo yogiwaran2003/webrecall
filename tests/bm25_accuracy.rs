@@ -81,6 +81,7 @@ fn persists_across_reopen_and_handles_no_match() {
     assert!(e.search("xylophone", 3).unwrap().is_empty());
     let _ = std::fs::remove_file(path);
 }
+
 #[test]
 fn results_prefer_distinct_pages_then_fill_from_the_same_page() {
     let path = temp_db("diverse");

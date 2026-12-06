@@ -118,6 +118,7 @@ async fn crawl_respects_robots_follows_links_and_indexes() {
         },
     )
     .await;
+
     let indexed: Vec<&str> = report.indexed.iter().map(|p| p.url.as_str()).collect();
     assert!(
         indexed.iter().any(|u| u.ends_with("/docs")),
@@ -177,7 +178,7 @@ async fn max_pages_caps_fetching() {
     })
     .unwrap();
     let seed = Url::parse(&format!("http://127.0.0.1:{port}/")).unwrap();
-    let _report = crawl(
+    let report = crawl(
         &engine,
         &fetcher,
         vec![seed],
@@ -189,6 +190,7 @@ async fn max_pages_caps_fetching() {
         },
     )
     .await;
+    assert_eq!(report.indexed.len() + report.errors.len(), 1);
     let _ = std::fs::remove_file(db);
 }
 

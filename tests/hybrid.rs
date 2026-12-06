@@ -185,6 +185,7 @@ fn semantic_without_an_embedder_is_a_clear_error() {
     assert_eq!(e.search("purge_cache", 3).unwrap()[0].url, "doc:purge");
     let _ = std::fs::remove_file(db);
 }
+
 #[test]
 fn fresh_keyword_hits_are_not_outranked_by_stale_vector_matches() {
     // Reproduces a real bug: right after web_search indexed a page (vectors deferred to the
@@ -215,6 +216,24 @@ fn fresh_keyword_hits_are_not_outranked_by_stale_vector_matches() {
         e.pending_embeddings().unwrap(),
         0,
         "candidate was embedded on the fly"
+    );
+    let _ = std::fs::remove_file(db);
+}
+
+#[test]
+fn warm_up_loads_the_model_even_with_an_empty_index() {
+    let db = temp_db("warm");
+    let e = Engine::open(&db)
+        .unwrap()
+        .with_embedder(Box::new(Broken))
+        .unwrap();
+    // With an empty index there is nothing to embed, but warm-up must still touch the model.
+    assert!(e.warm_up_embedder().is_err(), "warm-up must call the model");
+    assert!(
+        Engine::open(&temp_db("warm2"))
+            .unwrap()
+            .warm_up_embedder()
+            .is_ok()
     );
     let _ = std::fs::remove_file(db);
 }

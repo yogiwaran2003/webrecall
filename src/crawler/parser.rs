@@ -81,6 +81,7 @@ pub fn parse_page(html: &str, base: &Url) -> Result<Page> {
         links,
     })
 }
+
 /// Wrap the contents of `<pre>` blocks that have no `<code>` child in `<code>`. Sphinx (Python
 /// docs) and other generators emit bare `<pre>`, which the converter would otherwise turn into
 /// unfenced indented text, losing the code block and letting `# comments` look like headings.
@@ -116,6 +117,7 @@ fn ensure_code_in_pre(html: &str) -> String {
     out.push_str(rest);
     out
 }
+
 /// Collapse runs of blank lines and trim trailing spaces (outside code fences is not
 /// distinguished; blank-line collapsing inside code is harmless for search).
 fn tidy(md: &str) -> String {
@@ -155,35 +157,6 @@ mod tests {
 <script>alert('SCRIPT-NOISE')</script></body></html>"##;
 
     #[test]
-    fn extracts_clean_markdown_and_links() {
-        let base = Url::parse("https://example.com/docs/intro").unwrap();
-        let p = parse_page(HTML, &base).unwrap();
-        assert_eq!(p.title, "Tokio Guide");
-        assert!(p.markdown.contains("Spawning"));
-        assert!(p.markdown.contains("tokio::spawn"));
-        assert!(
-            p.markdown.contains("```"),
-            "code block should be fenced: {}",
-            p.markdown
-        );
-        for noise in ["NAVIGATION-NOISE", "FOOTER-NOISE", "SCRIPT-NOISE"] {
-            assert!(
-                !p.markdown.contains(noise),
-                "{noise} leaked: {}",
-                p.markdown
-            );
-        }
-        let links: Vec<String> = p.links.iter().map(|u| u.to_string()).collect();
-        assert_eq!(
-            links,
-            vec![
-                "https://example.com/docs/channels",
-                "https://other.example/x"
-            ]
-        );
-    }
-
-    #[test]
     fn strips_doc_generator_chrome() {
         let html = r##"<html><body><main>
 <h1>Macro <a href="#">select</a><button id="copy-path" title="Copy item path">Copy item path</button>
@@ -217,6 +190,7 @@ mod tests {
         assert!(p.markdown.contains("Waits on multiple branches."));
         assert!(p.markdown.contains("Examples") && p.markdown.contains("Install"));
     }
+
     #[test]
     fn bare_pre_blocks_become_fenced_code() {
         // Shape of a Sphinx (docs.python.org) code example: <pre> without <code>.
@@ -258,5 +232,34 @@ mod tests {
             "<preview>x</preview>"
         );
         assert_eq!(ensure_code_in_pre("no pre here"), "no pre here");
+    }
+
+    #[test]
+    fn extracts_clean_markdown_and_links() {
+        let base = Url::parse("https://example.com/docs/intro").unwrap();
+        let p = parse_page(HTML, &base).unwrap();
+        assert_eq!(p.title, "Tokio Guide");
+        assert!(p.markdown.contains("Spawning"));
+        assert!(p.markdown.contains("tokio::spawn"));
+        assert!(
+            p.markdown.contains("```"),
+            "code block should be fenced: {}",
+            p.markdown
+        );
+        for noise in ["NAVIGATION-NOISE", "FOOTER-NOISE", "SCRIPT-NOISE"] {
+            assert!(
+                !p.markdown.contains(noise),
+                "{noise} leaked: {}",
+                p.markdown
+            );
+        }
+        let links: Vec<String> = p.links.iter().map(|u| u.to_string()).collect();
+        assert_eq!(
+            links,
+            vec![
+                "https://example.com/docs/channels",
+                "https://other.example/x"
+            ]
+        );
     }
 }

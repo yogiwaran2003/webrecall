@@ -1,3 +1,4 @@
 /target
 *.redb
-.agent-search/
+.webrecall/
+.DS_Store

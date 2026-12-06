@@ -7,11 +7,12 @@
 //! Embedding vectors are stored per chunk as little-endian f32 bytes, together with the id of
 //! the model that produced them, so vectors from different models are never mixed.
 
-use anyhow::{Result, bail};
-use redb::{Database, ReadableDatabase, ReadableTable, ReadableTableMetadata, TableDefinition};
 use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::path::{Path, PathBuf};
+
+use anyhow::{Result, bail};
+use redb::{Database, ReadableDatabase, ReadableTable, ReadableTableMetadata, TableDefinition};
 
 use crate::index::bm25::Posting;
 use crate::index::tokenizer::tokenize;
@@ -68,11 +69,8 @@ fn vec_to_bytes(v: &[f32]) -> Vec<u8> {
 }
 
 fn bytes_to_vec(b: &[u8]) -> Vec<f32> {
-    b.as_chunks::<4>()
-        .0
-        .iter()
-        .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]))
-        .collect()
+    let (chunks, _rest) = b.as_chunks::<4>();
+    chunks.iter().map(|c| f32::from_le_bytes(*c)).collect()
 }
 
 fn dot(a: &[f32], b: &[f32]) -> f32 {

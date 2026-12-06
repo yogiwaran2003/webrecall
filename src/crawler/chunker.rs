@@ -284,6 +284,19 @@ mod tests {
     }
 
     #[test]
+    fn indented_hash_lines_are_code_not_headings() {
+        let md = "# Guide\nExample:\n\n    # a python comment\n    x = 1\n\n   ## Three spaces is still a heading\nok";
+        let c = chunk_markdown(md);
+        let headings: Vec<&str> = c.iter().map(|c| c.heading.as_str()).collect();
+        assert_eq!(
+            headings,
+            vec!["Guide", "Guide > Three spaces is still a heading"],
+            "{c:?}"
+        );
+        assert!(c[0].content.contains("# a python comment"));
+    }
+
+    #[test]
     fn hash_inside_code_fence_is_not_a_heading() {
         let md = "# T\n```bash\n# comment\necho hi\n```\n";
         let c = chunk_markdown(md);
@@ -314,17 +327,5 @@ mod tests {
         let para = "word ".repeat(100);
         let md = format!("# T\n{para}\n\n{para}\n\n{para}\n\n{para}\n");
         assert!(chunk_markdown(&md).len() >= 2);
-    }
-    #[test]
-    fn indented_hash_lines_are_code_not_headings() {
-        let md = "# Guide\nExample:\n\n    # a python comment\n    x = 1\n\n   ## Three spaces is still a heading\nok";
-        let c = chunk_markdown(md);
-        let headings: Vec<&str> = c.iter().map(|c| c.heading.as_str()).collect();
-        assert_eq!(
-            headings,
-            vec!["Guide", "Guide > Three spaces is still a heading"],
-            "{c:?}"
-        );
-        assert!(c[0].content.contains("# a python comment"));
     }
 }

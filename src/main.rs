@@ -275,6 +275,13 @@ async fn main() -> Result<()> {
         }
         Cmd::Embed => {
             let engine = open_engine(&db, cli.no_embeddings, true)?;
+            if !engine.has_embedder() {
+                anyhow::bail!(
+                    "this build has no embeddings: reinstall with `--features embeddings`"
+                );
+            }
+            eprintln!("loading the embedding model (about 130 MB is downloaded on first use)...");
+            engine.warm_up_embedder()?;
             let n = engine.embed_missing(64, |done| eprint!("\rembedded {done} chunks"))?;
             eprintln!(
                 "\rembedded {n} chunks; {} in total",

@@ -272,6 +272,7 @@ fn second_process_gets_a_clear_error_when_the_index_is_locked() {
     assert!(err.contains("in use by another webrecall process"), "{err}");
     let _ = std::fs::remove_file(db);
 }
+
 /// Embeds slowly, to prove `web_search` does not wait for embeddings.
 struct SlowEmbedder;
 
